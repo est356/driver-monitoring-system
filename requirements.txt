@@ -1,0 +1,7 @@
+# Driver Monitoring System — runtime dependencies
+# Python 3.12+ recommended (developed/tested with 3.12–3.14)
+
+numpy>=1.26
+opencv-python>=4.8
+mediapipe>=0.10.31
+pytest>=8.0

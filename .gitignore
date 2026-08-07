@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+logs/
+models/*.task
+.idea/
+.vscode/
+
+# Ignore loose PNGs, but keep README demo screenshots
+*.png
+!docs/screenshots/*.png
