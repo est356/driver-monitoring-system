@@ -1,0 +1,143 @@
+/* Driver Monitoring System — dark professional theme */
+
+* {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    color: #e8eef5;
+}
+
+QMainWindow#mainWindow,
+QWidget#centralRoot {
+    background-color: #121820;
+}
+
+QLabel#appTitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f4f7fb;
+    padding: 4px 0 8px 0;
+}
+
+QLabel#panelHeading {
+    font-size: 15px;
+    font-weight: 650;
+    color: #d7e0ea;
+}
+
+QLabel#metricTitle {
+    color: #9aadc0;
+}
+
+QLabel#metricValue {
+    color: #f0f5fa;
+    font-weight: 600;
+}
+
+QLabel#reasonValue {
+    color: #8fa3b8;
+    font-size: 12px;
+}
+
+QLabel#cameraFeed {
+    background-color: #0c1118;
+    border: 1px solid #2a3544;
+    border-radius: 14px;
+    color: #8fa3b8;
+    font-size: 15px;
+}
+
+QFrame#statusPanel {
+    background-color: #18212c;
+    border: 1px solid #2a3544;
+    border-radius: 14px;
+}
+
+QSplitter#mainSplitter::handle {
+    background: #1d2733;
+    width: 3px;
+    margin: 8px 4px;
+    border-radius: 2px;
+}
+
+QWidget#controlPanel QPushButton {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+QPushButton#primaryButton {
+    background-color: #1f6feb;
+    color: #ffffff;
+}
+
+QPushButton#primaryButton:hover {
+    background-color: #388bfd;
+}
+
+QPushButton#primaryButton:disabled {
+    background-color: #243447;
+    color: #7f8b99;
+}
+
+QPushButton#dangerButton {
+    background-color: #da3633;
+    color: #ffffff;
+}
+
+QPushButton#dangerButton:hover {
+    background-color: #f85149;
+}
+
+QPushButton#dangerButton:disabled {
+    background-color: #243447;
+    color: #7f8b99;
+}
+
+QPushButton#secondaryButton {
+    background-color: #243041;
+    color: #e8eef5;
+    border: 1px solid #334155;
+}
+
+QPushButton#secondaryButton:hover {
+    background-color: #2d3c50;
+}
+
+QDialog#settingsDialog {
+    background-color: #18212c;
+}
+
+QDialog#settingsDialog QLabel {
+    color: #d7e0ea;
+}
+
+QDoubleSpinBox,
+QSpinBox,
+QComboBox {
+    background-color: #0f1620;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 8px;
+    min-height: 20px;
+    selection-background-color: #1f6feb;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #0f1620;
+    border: 1px solid #334155;
+    selection-background-color: #1f6feb;
+}
+
+QDialogButtonBox QPushButton {
+    min-width: 84px;
+    min-height: 32px;
+    border-radius: 8px;
+    padding: 6px 12px;
+    background-color: #243041;
+    border: 1px solid #334155;
+}
+
+QMessageBox {
+    background-color: #18212c;
+}

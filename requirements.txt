@@ -1,7 +1,17 @@
 # Driver Monitoring System — runtime dependencies
-# Python 3.12+ recommended (developed/tested with 3.12–3.14)
+#
+# macOS desktop app (PySide6):
+#   MUST use Python 3.12 or 3.13 — not 3.14
+#   Pin PySide6 6.8.3 — 6.11.x breaks the cocoa platform plugin here
+#
+#   python3.12 -m venv .venv
+#   source .venv/bin/activate
+#   python --version    # expect 3.12.x
+#   pip install -r requirements.txt
+#   python app.py
 
 numpy>=1.26
 opencv-python>=4.8
 mediapipe>=0.10.31
+PySide6==6.8.3
 pytest>=8.0
