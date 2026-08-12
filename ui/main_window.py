@@ -11,8 +11,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
     QLabel,
@@ -138,18 +138,16 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------
 
     def _save_log(self) -> None:
-        """Let the user pick a destination and copy/point at the session CSV.
-
-        Full export logic can grow later. For now we surface the active log
-        path and offer a Save-As copy if the file already exists.
-        """
-        if not self._log_path.exists():
+        """Copy this session's CSV (from the camera worker) to a user path."""
+        min_s = DEFAULT_CONFIG.min_log_duration_seconds
+        if not self._log_path.exists() or self._log_path.stat().st_size == 0:
             QMessageBox.information(
                 self,
                 "Save Session Log",
-                f"No log file yet.\n\nExpected path:\n{self._log_path}\n\n"
-                "Run a session with notable events (Distracted, Drowsy, …) "
-                "for at least 1 second so rows are written.",
+                f"No session log yet.\n\nExpected path:\n{self._log_path}\n\n"
+                "Start the camera, then hold Distracted / Drowsy / Sleeping / "
+                f"Yawning for at least {min_s:.1f}s so a row is written.\n"
+                "Tip: stop the camera first to flush an in-progress episode.",
             )
             return
 
@@ -162,14 +160,18 @@ class MainWindow(QMainWindow):
         if not destination:
             return
 
+        dest = Path(destination)
+        if dest.suffix.lower() != ".csv":
+            dest = dest.with_suffix(".csv")
+
         try:
-            data = self._log_path.read_text(encoding="utf-8")
-            Path(destination).write_text(data, encoding="utf-8")
+            # Binary copy preserves whatever the worker flushed to disk.
+            dest.write_bytes(self._log_path.read_bytes())
         except OSError as exc:
             QMessageBox.critical(self, "Save Failed", str(exc))
             return
 
-        QMessageBox.information(self, "Save Session Log", f"Saved to:\n{destination}")
+        QMessageBox.information(self, "Save Session Log", f"Saved to:\n{dest}")
 
     def _open_settings(self) -> None:
         """Show the settings dialog; store values if the user accepts."""

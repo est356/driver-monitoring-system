@@ -33,9 +33,6 @@ LOGGED_STATES: frozenset[DriverState] = frozenset(
     }
 )
 
-# Ignore brief spikes (blink-adjacent state flicker, tiny head turns, etc.).
-MIN_LOG_DURATION_SECONDS: float = 1.0
-
 
 @dataclass(slots=True)
 class _OpenEpisode:
@@ -51,15 +48,16 @@ class EventLogger:
 
     Example
     -------
-    >>> logger = EventLogger(Path("logs/events.csv"))
+    >>> logger = EventLogger(Path("logs/events.csv"), min_duration_seconds=3.0)
     >>> logger.open()
     >>> logger.update(DriverState.DROWSY, timestamp_monotonic=1.0)
     >>> logger.update(DriverState.ATTENTIVE, timestamp_monotonic=3.2)  # writes row
     >>> logger.close()
     """
 
-    def __init__(self, csv_path: Path) -> None:
+    def __init__(self, csv_path: Path, *, min_duration_seconds: float) -> None:
         self._csv_path = csv_path
+        self._min_duration_seconds = float(min_duration_seconds)
         self._file: Optional[TextIO] = None
         self._writer: Optional[csv.writer] = None
         self._episode: Optional[_OpenEpisode] = None
@@ -158,7 +156,7 @@ class EventLogger:
     def _write_episode(self, episode: _OpenEpisode, duration_s: float) -> None:
         assert self._writer is not None
         assert self._file is not None
-        if duration_s < MIN_LOG_DURATION_SECONDS:
+        if duration_s < self._min_duration_seconds:
             return
         timestamp = episode.started_wall.strftime("%Y-%m-%d %H:%M:%S")
         self._writer.writerow(

@@ -1,26 +1,15 @@
-"""Background camera + CV worker for the PySide6 desktop app.
+"""Background camera + CV worker for the PyQt6 desktop app.
 
 Runs the existing computer-vision pipeline off the Qt UI thread and emits
-``DriverSnapshot`` objects for widgets to consume.
-
-Threading model
----------------
-``CameraManager`` is a ``QThread``. Its ``run()`` method owns the blocking
-capture / MediaPipe loop. The main thread must never call ``run()`` directly —
-use ``start()`` / ``stop()`` instead. Widgets connect to signals and update
-only on the UI thread (Qt's automatic queued connections across threads).
-
-Package location
-----------------
-This module lives under ``workers/`` (not ``camera/``) so it does not shadow
-the existing top-level ``camera.py`` CV capture module.
+``DriverSnapshot`` objects for widgets to consume. Also writes this session's
+notable state episodes to the configured CSV via ``EventLogger``.
 """
 
 from __future__ import annotations
 
 from typing import Optional
 
-from PySide6.QtCore import QThread, Signal
+from PyQt6.QtCore import QThread, pyqtSignal as Signal
 
 from attention import (
     EyeAttentionAnalyzer,
@@ -30,22 +19,13 @@ from attention import (
 from camera import Camera, CameraError
 from config import AppConfig, DEFAULT_CONFIG
 from detector import FaceDetector
+from event_logger import EventLogger
 from logic.driver_state import DriverSnapshot
 from state import DriverStateEstimator
 
 
 class CameraManager(QThread):
-    """Continuously produce ``DriverSnapshot`` updates from the webcam.
-
-    Signals
-    -------
-    snapshot_ready:
-        Emitted for each processed frame (payload is a ``DriverSnapshot``).
-    error_occurred:
-        Emitted with a human-readable message if the camera / pipeline fails.
-    camera_stopped:
-        Emitted when the worker leaves ``run()`` (clean stop or error).
-    """
+    """Continuously produce ``DriverSnapshot`` updates from the webcam."""
 
     snapshot_ready = Signal(object)
     error_occurred = Signal(str)
@@ -56,21 +36,11 @@ class CameraManager(QThread):
         self._config = config or DEFAULT_CONFIG
 
     def stop(self, timeout_ms: int = 3000) -> None:
-        """Ask the worker to finish and wait briefly for shutdown.
-
-        Parameters
-        ----------
-        timeout_ms:
-            How long to wait for the thread to exit. If the wait times out,
-            the thread may still be winding down; callers should avoid
-            starting a second instance until ``isRunning()`` is False.
-        """
+        """Ask the worker to finish and wait briefly for shutdown."""
         if not self.isRunning():
             return
         self.requestInterruption()
         if not self.wait(timeout_ms):
-            # Last resort — prefer cooperative interruption; terminate is unsafe
-            # for OpenCV/MediaPipe native code but avoids a wedged Stop button.
             self.terminate()
             self.wait(1000)
 
@@ -82,10 +52,20 @@ class CameraManager(QThread):
         head_analyzer = HeadPoseAnalyzer(config.attention)
         state_estimator = DriverStateEstimator()
 
+        # Fresh file each Start Camera so "Save Session Log" exports this run only.
+        log_path = config.log_path
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        if log_path.exists():
+            log_path.unlink()
+
         try:
             with (
                 Camera(config.camera) as capture,
                 FaceDetector(config.face_mesh) as detector,
+                EventLogger(
+                    log_path,
+                    min_duration_seconds=config.min_log_duration_seconds,
+                ) as event_logger,
             ):
                 while not self.isInterruptionRequested():
                     packet = capture.read()
@@ -113,6 +93,7 @@ class CameraManager(QThread):
                         head = None
 
                     status = state_estimator.update(eye, mouth, head)
+                    event_logger.update(status.state, packet.timestamp)
                     snapshot = DriverSnapshot.from_cv(
                         status=status,
                         frame_bgr=packet.image,
@@ -122,7 +103,7 @@ class CameraManager(QThread):
 
         except CameraError as exc:
             self.error_occurred.emit(str(exc))
-        except Exception as exc:  # noqa: BLE001 — surface any worker failure to UI
+        except Exception as exc:  # noqa: BLE001
             self.error_occurred.emit(f"Monitoring pipeline error: {exc}")
         finally:
             self.camera_stopped.emit()

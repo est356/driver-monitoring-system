@@ -1,7 +1,7 @@
 /* Driver Monitoring System — dark professional theme */
 
 * {
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Helvetica Neue", "SF Pro Text", Arial, sans-serif;
     font-size: 13px;
     color: #e8eef5;
 }

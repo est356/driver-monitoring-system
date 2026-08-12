@@ -188,7 +188,7 @@ class AttentionConfig:
     # Laptop webcams sit below eye level, so "looking at the camera" often
     # reads as a large positive pitch. Set this near the Pitch= value you see
     # while facing the camera squarely (try 15–35).
-    pitch_bias_degrees: float = 25.0
+    pitch_bias_degrees: float = 40.0
 
     # Pitch (after bias) above this counts as looking down.
     # This is relative to the biased neutral, not the raw solvePnP angle.
@@ -240,6 +240,8 @@ class AppConfig:
     attention: AttentionConfig = AttentionConfig()
     overlay: OverlayConfig = OverlayConfig()
     log_path: Path = DEFAULT_LOG_PATH
+    # Skip CSV rows for unsafe/notable bouts shorter than this (seconds).
+    min_log_duration_seconds: float = 3.0
     window_name: str = "Driver Monitoring System"
 
 

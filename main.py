@@ -337,7 +337,10 @@ def run() -> int:
         with (
             Camera(config.camera) as camera,
             FaceDetector(config.face_mesh) as detector,
-            EventLogger(config.log_path) as event_logger,
+            EventLogger(
+                config.log_path,
+                min_duration_seconds=config.min_log_duration_seconds,
+            ) as event_logger,
         ):
             print(
                 f"Camera open: index={config.camera.device_index} "

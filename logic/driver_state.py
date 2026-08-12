@@ -1,7 +1,7 @@
 """UI-facing driver monitoring snapshot.
 
 This module is the **contract** between the computer-vision worker thread and
-the PySide6 widgets. The UI must not import MediaPipe, OpenCV capture code,
+the PyQt6 widgets. The UI must not import MediaPipe, OpenCV capture code,
 or the fusion estimators directly for routine updates — it consumes
 ``DriverSnapshot`` instances only.
 

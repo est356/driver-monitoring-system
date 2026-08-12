@@ -1,17 +1,15 @@
 # Driver Monitoring System — runtime dependencies
 #
-# macOS desktop app (PySide6):
-#   MUST use Python 3.12 or 3.13 — not 3.14
-#   Pin PySide6 6.8.3 — 6.11.x breaks the cocoa platform plugin here
+# Desktop UI uses PyQt6 (not PySide6): on macOS 26 + Apple Silicon, PySide6's
+# universal2 Cocoa plugin often fails to load, while PyQt6's arm64 Qt works.
 #
 #   python3.12 -m venv .venv
 #   source .venv/bin/activate
-#   python --version    # expect 3.12.x
 #   pip install -r requirements.txt
 #   python app.py
 
 numpy>=1.26
-opencv-python>=4.8
+opencv-contrib-python>=4.8,<5
 mediapipe>=0.10.31
-PySide6==6.8.3
+PyQt6==6.9.1
 pytest>=8.0
